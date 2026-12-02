@@ -1,0 +1,186 @@
+<!-- Test\frontend\index.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoilSOM | AI-Based Organic Matter Estimator</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Redirect if not logged in
+        if (!localStorage.getItem('soil_token')) {
+            window.location.href = 'auth.html';
+        }
+    </script>
+</head>
+
+<body>
+    <nav>
+        <div class="logo">
+            <i class="fas fa-seedling"></i>
+            <span>SoilSOM</span>
+        </div>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#analyze" class="btn-primary">Analyze Soil</a></li>
+            </ul>
+            <div class="user-profile">
+                <span id="display-username">User</span>
+                <button id="logout-btn" class="btn-outline">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>Data-Driven <span class="text-gradient">Sustainable</span> Agriculture</h1>
+                <p>Estimate Soil Organic Matter (SOM) in seconds using advanced AI and smartphone imagery. Empowering
+                    farmers with instant soil health insights.</p>
+                <div class="hero-btns">
+                    <a href="#analyze" class="btn-main">Get Started</a>
+                    <a href="#about" class="btn-secondary">Learn More</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-card">
+                    <span class="stat-val">90%+</span>
+                    <span class="stat-lab">Accuracy</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-val">
+                        < 5m</span>
+                            <span class="stat-lab">Time</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analysis Section -->
+        <section id="analyze" class="analyze-section">
+            <div class="section-header">
+                <h2>Analyze Your Soil</h2>
+                <p>Upload a clear photograph of the soil sample to get an instant SOM estimation.</p>
+            </div>
+
+            <div class="dashboard-container">
+                <div class="upload-card">
+                    <!-- Capture distance guidance -->
+                    <div class="capture-tip">
+                        <i class="fas fa-circle-info"></i>
+                        <span>For accurate results, hold your phone about <strong>15–20 cm</strong> above the soil so the sample fills the frame. Avoid extreme close-ups or blurry shots.</span>
+                    </div>
+
+                    <div class="upload-actions">
+                        <button id="open-camera-btn" class="btn-outline"><i class="fas fa-camera"></i> Use Camera</button>
+                    </div>
+                    <div id="camera-container" class="camera-container hidden">
+                        <div class="distance-guide-overlay">
+                            <div class="guide-frame"></div>
+                            <span class="guide-text">Keep the soil filling this frame · ~15–20cm distance</span>
+                        </div>
+                        <video id="camera-feed" autoplay playsinline></video>
+                        <canvas id="camera-canvas" hidden></canvas>
+                        <button id="capture-btn" class="btn-main"><i class="fas fa-camera"></i> Capture Photo</button>
+                        <button id="close-camera-btn" class="btn-icon"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div id="drop-zone" class="drop-zone">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Drag & drop soil image or <span>Browse</span></p>
+                        <input type="file" id="file-input" hidden accept="image/*">
+                    </div>
+                    <div id="preview-container" class="preview-container hidden">
+                        <img id="image-preview" src="" alt="Soil Sample">
+                        <button id="remove-img" class="btn-icon"><i class="fas fa-times"></i></button>
+                    </div>
+                    <button id="analyze-btn" class="btn-main full-width" disabled>Run AI Estimation</button>
+                </div>
+
+                <div class="results-card" id="results-card">
+                    <div class="placeholder-content">
+                        <i class="fas fa-chart-line"></i>
+                        <p>Results will appear here after analysis</p>
+                    </div>
+                    <div class="loading-state hidden" id="loading-state">
+                        <div class="spinner"></div>
+                        <p>AI is processing soil layers...</p>
+                    </div>
+                    <div id="error-state" class="error-state hidden">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Identification Error</h3>
+                        <p id="error-message">Message here</p>
+                    </div>
+                    <div id="actual-results" class="actual-results hidden">
+                        <div id="impurities-warning" class="impurities-warning hidden">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <ul id="impurities-list"></ul>
+                        </div>
+                        
+                        <div class="metrics-grid">
+                            <!-- SOM Indicator -->
+                            <div class="som-indicator">
+                                <h4>Organic Matter</h4>
+                                <svg viewBox="0 0 100 100">
+                                    <circle class="bg" cx="50" cy="50" r="45"></circle>
+                                    <circle id="progress-circle" class="prog" cx="50" cy="50" r="45"></circle>
+                                </svg>
+                                <div class="som-value">
+                                    <span id="som-num">0.0</span>%
+                                </div>
+                            </div>
+                            
+                            <!-- Overall Health Score -->
+                            <div class="health-indicator">
+                                <h4>Health Score</h4>
+                                <div class="score-circle">
+                                    <span id="health-score-num">0</span><small>/100</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="result-details">
+                            <div class="badges-row">
+                                <div class="status-badge" id="som-status">Good</div>
+                                <div class="type-badge" id="soil-type-badge"><i class="fas fa-layer-group"></i> <span id="soil-type">Unknown</span></div>
+                            </div>
+                            <p id="som-rec">Soil health recommendations will appear here.</p>
+                            <div class="metric-row">
+                                <span>AI Confidence</span>
+                                <span id="som-conf">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="about-section">
+            <div class="about-grid">
+                <div class="about-text">
+                    <h2>Bridging the Gap</h2>
+                    <p>In Pakistan, traditional soil testing is expensive and slow. Our AI-based solution uses
+                        smartphone technology to provide a rapid alternative, specifically calibrated for the diverse
+                        soil types of Southern Punjab.</p>
+                    <ul class="features">
+                        <li><i class="fas fa-check-circle"></i> Cost-effective monitoring</li>
+                        <li><i class="fas fa-check-circle"></i> GPS integrated assessments</li>
+                        <li><i class="fas fa-check-circle"></i> Calibrated with Lab results</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SoilSOM Project | Final Year Project - Agricultural Technology</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
