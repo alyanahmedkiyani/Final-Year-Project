@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+python-multipart
+opencv-python
+numpy
+pillow
+tensorflow
+pandas
+scikit-learn
+matplotlib
+passlib[bcrypt]
+python-jose[cryptography]
+sqlalchemy
+email-validator
+image-classifiers
+seaborn

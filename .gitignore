@@ -1,0 +1,3 @@
+*.keras 
+Test/soil_dataset/ 
+__pycache__/
